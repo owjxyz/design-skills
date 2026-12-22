@@ -34,8 +34,8 @@ jobs:
           mkdir "$RUNNER_TEMP/site"
           cp demo.html "$RUNNER_TEMP/site/index.html"
           cp liquid-glass.js "$RUNNER_TEMP/site/"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

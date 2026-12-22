@@ -14,7 +14,7 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     out vec4 outColor;
     uniform vec2 size, axis;
     uniform vec3 tug, sky, blue;
-    uniform float petals, tint, rotation, blur, flare, frost, drift, rim, glint, fill, shadow;
+    uniform float badge, petals, tint, rotation, blur, flare, frost, drift, rim, glint, fill, shadow;
 
     float g(float x) { return exp(-x*x); }
     float stripe(float d, float center, float width) { return g((d-center)/width); }
@@ -115,7 +115,21 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
       vec4 surface = vec4(0.);
       if (tint < 1.) surface = clearCoat(uv,cap/max(.001,length(cap)),dist.x,px);
       if (tint > 0.) {
-        surface = mix(surface,vec4(enamel(uv,dist,px)/255.,1.),tint);
+        vec3 color = enamel(uv,dist,px);
+        if (badge != 0.) {
+          // Keep a quiet core behind the mark and let the glass rim catch light.
+          float luma = dot(color,vec3(.2126,.7152,.0722))/255.;
+          float edge = 1.-smoothstep(15.,95.,dist.x);
+          float sheen = mix(.22,1.,edge)*pow(clamp(luma,0.,1.),4.);
+          color = mix(vec3(16,19,25),vec3(224,234,248),sheen);
+          color += vec3(14,15,17)*(1.-smoothstep(-.85,.5,uv.y));
+          if (badge < 0.) {
+            float bevel = smoothstep(1.,9.,dist.x);
+            vec3 pearl = mix(vec3(188,197,209),vec3(252,253,255),clamp(luma*.9+sheen*.45,0.,1.));
+            color = mix(vec3(148,158,173)+55.*luma,pearl,bevel);
+          }
+        }
+        surface = mix(surface,vec4(color/255.,1.),tint);
         surface.rgb -= surface.a*blur*(15./255.)*smoothstep(0.,45.,dist.x)*smoothstep(0.,.28,tint);
       }
       float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
@@ -137,12 +151,12 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
   function draw(next = {}) {
     state = next;
     if (!program || gl.isContextLost()) return;
-    const { morph = 0, angle = 13.2, light = 52, pull = 0, direction = -25,
+    const { badge = null, morph = 0, angle = 13.2, light = 52, pull = 0, direction = -25,
       flare = 0, frost = 0, drift = 0, rim = 0, glint = 0, fill = 0, shadow = fitCapsule ? 0 : 1,
       sky = [84,223,255], blue = [50,133,248] } = state;
     const rad = Math.PI/180;
     const open = smooth(.04,.85,morph);
-    const petals = smooth(.33,.71,morph), tint = smooth(.33,.625,morph);
+    const petals = badge ? 0 : smooth(.33,.71,morph), tint = smooth(.33,.625,morph);
     const blur = smooth(.08,.375,morph)*(1-smooth(.375,.67,morph));
     const width = halfWidth + (251-halfWidth)*open, height = 83.35 + 167.65*smooth(.1,.65,morph);
     gl.useProgram(program);
@@ -151,7 +165,7 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     gl.uniform3f(uniforms.tug, Math.cos(direction*rad), Math.sin(direction*rad), pull);
     gl.uniform3fv(uniforms.sky, sky);
     gl.uniform3fv(uniforms.blue, blue);
-    const values = { petals, tint, blur, rotation: angle*rad, flare, drift, rim, glint, fill, shadow,
+    const values = { badge: badge === "light" ? -1 : Number(Boolean(badge)), petals, tint, blur, rotation: angle*rad, flare, drift, rim, glint, fill, shadow,
       frost: Math.max(frost, 1-smooth(.395,.585,morph)) };
     for (const [key,value] of Object.entries(values)) gl.uniform1f(uniforms[key],value);
     gl.drawArrays(gl.TRIANGLES,0,3);

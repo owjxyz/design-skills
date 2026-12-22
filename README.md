@@ -6,8 +6,10 @@
 
 <a href="https://owjxyz.github.io/design-skills/">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/liquid-glass-dark-still.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset=".github/liquid-glass-still.webp">
-    <img src=".github/liquid-glass.webp" alt="투명한 음성 바가 파란 유리 꽃으로 펼쳐지고 커서를 따라 늘어나는 Liquid Glass 데모 열기" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/liquid-glass-dark.webp">
+    <img src=".github/liquid-glass.webp" alt="Send Message 버튼이 GitHub 아이콘을 담은 원형 유리 버튼으로 변하는 Liquid Glass 데모 열기" width="900">
   </picture>
 </a>
 
@@ -50,6 +52,6 @@ $soft-corners 설정 카드의 모서리를 다듬고, $liquid-glass 음성 바�
 
 ## Liquid Glass 실행과 검증
 
-[온라인 데모](https://owjxyz.github.io/design-skills/)에서 **재생**을 누르거나 장면 버튼과 시간 슬라이더로 원하는 순간을 확인하세요. 다크 모드로 반사광을 비교하고 격자를 켜면 음성 바를 통과하는 배경이 보입니다. 이 효과는 빛과 투명도를 계산하며 배경 픽셀을 굴절시키지 않습니다.
+[온라인 데모](https://owjxyz.github.io/design-skills/)에서 **재생**을 누르거나 장면 버튼과 시간 슬라이더로 원하는 순간을 확인하세요. GitHub 아이콘은 라이트 모드에서 흑연색, 다크 모드에서 흰색으로 표시됩니다. 격자를 켜면 전송 버튼을 통과하는 배경이 보입니다. 이 효과는 빛과 투명도를 계산하며 배경 픽셀을 굴절시키지 않습니다.
 
 [WebGL 픽셀 검사](https://owjxyz.github.io/design-skills/?check)를 열면 화면 아래에 결과가 표시됩니다. 로컬에서는 [demo.html](skills/liquid-glass/assets/demo.html)과 [liquid-glass.js](skills/liquid-glass/assets/liquid-glass.js)를 같은 폴더에 두고 HTML 파일을 여세요. 자세한 이식 방법과 보정값은 [구현 가이드](skills/liquid-glass/references/rendering.md)에 있습니다.

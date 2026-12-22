@@ -14,7 +14,17 @@
   button[aria-pressed=true], #play { background:#222630; color:white }
   button:focus-visible, input:focus-visible { outline:3px solid #1670fb; outline-offset:3px }
   #stage { aspect-ratio:16/9; width:100%; position:relative; background:#fff; border-radius:24px; overflow:hidden; color:#62656b }
+  body:has(#stage.dark) { color-scheme:dark; background:#0d1016; color:#ebeff5 }
+  body:has(#stage.dark) button { background:#1f242e; border-color:#373e49 }
+  body:has(#stage.dark) :is(button[aria-pressed=true],#play) { background:#ebeff5; color:#171b22 }
+  body:has(#stage.dark) #status { color:#aeb9cc }
   #stage.dark { background:#14171e; color:#dadfea }
+  #mark { fill:#24292f }
+  .dark #mark { fill:#fff }
+  #water stop:first-child { stop-color:#fbfcff }
+  #water stop:last-child { stop-color:#cbd2dd }
+  .dark #water stop:first-child { stop-color:#646d7b }
+  .dark #water stop:last-child { stop-color:#161a21 }
   #stage.grid { background-image:repeating-linear-gradient(90deg,transparent 0 31px,#8090a633 31px 32px),repeating-linear-gradient(transparent 0 31px,#8090a633 31px 32px) }
   canvas, svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
   canvas[data-ready] + svg .fallback { display:none }
@@ -39,21 +49,47 @@
       <button id="grid" aria-pressed="false">격자</button>
     </nav>
   </header>
-  <div id="stage" role="img" aria-label="투명한 음성 바가 파란 꽃으로 변하고 커서 방향으로 늘어났다가 돌아옵니다.">
+  <div id="stage" role="img" aria-label="Send Message 버튼이 GitHub 아이콘을 담은 유리 원으로 바뀌고 커서에 반응한 뒤 돌아옵니다.">
     <canvas aria-hidden="true"></canvas>
     <svg viewBox="-960 -540 1920 1080" aria-hidden="true">
       <defs>
-        <linearGradient id="water" x2="0" y2="1"><stop stop-color="#54dfff"/><stop offset="1" stop-color="#3285f8"/></linearGradient>
+        <linearGradient id="water" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>
       </defs>
       <g class="fallback" style="filter:drop-shadow(0 24px 45px #0002)">
         <rect id="pill" x="-556" y="-83" width="1112" height="166" rx="83" fill="#a9afb526" stroke="#ffffff59" stroke-width="4"/>
-        <path id="bloom" fill="url(#water)" stroke="#b1ddff" stroke-width="6"/>
+        <circle id="badge" r="251" fill="url(#water)" stroke="#adb7c4" stroke-width="6"/>
       </g>
-      <g id="voice" fill="currentColor">
-        <text x="-484" y="21" font-size="61" font-weight="500">컴퓨터 제어</text>
-        <path d="M446,-25 v31 a20,20 0 0 0 40,0 v-31 a20,20 0 0 0 -40,0 M432,3 a34,34 0 0 0 68,0 M466,37 v15" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <g id="message" fill="currentColor">
+        <text x="-484" y="21" font-size="61" font-weight="500">Send Message</text>
+        <path d="M430 0 501 -34 477 36 461 9 Z M461 9 501 -34" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
       </g>
-      <path id="cursor" d="M-58,-35 Q-68,-75 -26,-61 L67,-26 Q96,-12 64,3 L29,17 Q18,22 14,36 L5,62 Q-9,92 -22,57 Z" fill="#111b2e" stroke-linejoin="round"/>
+      <!-- https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+      -->
+      <g id="mark" transform="scale(11) translate(-12 -12)" opacity="0">
+        <path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/>
+      </g>
+      <path id="cursor" d="M0 0 12 101 37 77 59 119 82 107 60 66 94 62 Z" fill="#181b21" stroke="white" stroke-width="9" stroke-linejoin="round" opacity="0"/>
     </svg>
   </div>
   <footer>
@@ -62,11 +98,11 @@
     <output for="time"></output>
   </footer>
   <nav aria-label="장면">
-    <button data-t="0">음성 바</button>
+    <button data-t="0">전송 버튼</button>
     <button data-t="2250">변환</button>
     <button data-t="3090">반사광</button>
-    <button data-t="3365">당김</button>
-    <button data-t="6200">파란 유리</button>
+    <button data-t="3365">클릭</button>
+    <button data-t="6200">GitHub</button>
     <button data-t="11400">서리</button>
     <span id="status"></span>
   </nav>
@@ -77,6 +113,12 @@
   const canvas = $('canvas'), glass = mountLiquidGlass(canvas);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const time = $('#time');
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  function setDark(enabled) {
+    $('#stage').classList.toggle('dark',enabled);
+    $('#dark').setAttribute('aria-pressed',enabled);
+    show(time.valueAsNumber);
+  }
   let running = false, frame, last;
   function ease(start,end,t) {
     const x = Math.min(1,Math.max(0,(t-start)/(end-start)));
@@ -88,41 +130,32 @@
     $('output').value = (ms/1000).toFixed(2)+' s';
     const ramp = (a,b) => ease(a,b,ms);
     const morph = Math.min(1,Math.max(0,(ms-1917)/688),Math.max(0,(12333-ms)/250));
-    const angle = 13.2 + 18.5*(ramp(4250,7050)-ramp(7050,7883));
     const flight = Math.min(2*ramp(2900,3770),2*(1-ramp(10620,11490)));
     const pulse = (a,b,c) => ease(a,b,flight)*(1-ease(b,c,flight));
     const pull = .16*pulse(.42,1.1,1.33) - .018*pulse(1.26,1.4,1.62);
     const frost = ramp(10550,11000);
-    glass?.draw({ morph, angle, pull, frost, glint:ramp(11000,12167),
+    glass?.draw({ badge:$('#stage').classList.contains('dark') ? 'dark' : 'light', morph, pull, direction:35, frost, glint:ramp(11000,12167),
       rim: ramp(0,1175)-ramp(1175,2250),
       light:67-93*ramp(2250,3150)+78*ramp(3150,3800),
       fill:.78*(ramp(2750,3417)-ramp(3417,4083)),
       flare:1-ramp(2083,2583)+ramp(2750,3300)-ramp(3467,4050),
       drift:Math.cos((ms-2150)*.007)*(1-ramp(2900,4167)) });
-    $('#voice').style.opacity = 1-ease(.04,.375,morph);
-    $('#voice').style.filter = 'blur('+(18*ease(.04,.29,morph))+'px)';
-    const ink = ease(.42,1.25,flight);
+    $('#message').style.opacity = 1-ease(.04,.375,morph);
+    $('#message').style.filter = 'blur('+(18*ease(.04,.29,morph))+'px)';
+    $('#mark').style.opacity = ease(.45,.78,morph);
     const cursor = $('#cursor');
-    cursor.style.opacity = ease(.21,.625,morph)*(1-ease(1.65,2,flight));
-    cursor.setAttribute('transform','translate('+(191*flight)+' '+(-89*flight)+') scale('+(1-.45*ease(1,2,flight))+')');
-    cursor.setAttribute('stroke','white');
-    cursor.setAttribute('stroke-width',18*ink);
+    const press = pulse(.74,1.1,1.45);
+    const reach = 390-182*ease(0,1.1,flight)+225*ease(1.15,2,flight);
+    cursor.style.opacity = ease(.62,.96,morph)*(1-ease(1.55,2,flight));
+    cursor.setAttribute('transform','translate('+(reach*.819)+' '+(reach*.574)+') scale('+(1-.18*press)+')');
     if (!canvas.hasAttribute('data-ready')) {
-      const flower = $('#bloom');
       const mix = ease(.33,.71,morph);
       $('#pill').style.opacity = 1-mix;
-      flower.style.opacity = mix;
-      flower.style.filter = 'saturate('+(1-.7*frost)+')';
-      flower.setAttribute('transform','rotate('+angle+')');
+      $('#badge').style.opacity = mix;
     }
     const status = canvas.hasAttribute('data-ready') ? 'WebGL 2' : 'SVG 대체 표시';
     if ($('#status').textContent !== status) $('#status').textContent = status;
   }
-  const points = Array.from({length:6},(_,i)=>{
-    const a = (2*i-1)*Math.PI/6;
-    return [214.4*Math.cos(a),214.4*Math.sin(a)].join(' ');
-  });
-  $('#bloom').setAttribute('d','M'+points.concat(points[0]).join(' A122 122 0 0 1 ')+'Z');
   function tick(now) {
     show((time.valueAsNumber+(now-last))%14600);
     last = now;
@@ -143,15 +176,17 @@
     play(false);
     show(Number(btn.dataset.t));
   };
-  for (const id of ['dark','grid']) $('#'+id).onclick = event => {
-    event.target.setAttribute('aria-pressed',$('#stage').classList.toggle(id));
+  $('#dark').onclick = () => setDark(!$('#stage').classList.contains('dark'));
+  scheme.onchange = () => setDark(scheme.matches);
+  $('#grid').onclick = event => {
+    event.target.setAttribute('aria-pressed',$('#stage').classList.toggle('grid'));
   };
   document.addEventListener('visibilitychange',()=>play(running));
   motion.onchange = () => { if (motion.matches) play(false); };
   for (const event of ['webglcontextlost','webglcontextrestored']) {
     canvas.addEventListener(event,()=>show(time.valueAsNumber));
   }
-  show(0);
+  setDark(scheme.matches);
 
   // Open demo.html?check to test the actual framebuffer after each draw.
   if (location.search === '?check') {
@@ -177,8 +212,13 @@
     glass.draw({morph:1,angle:0});
     const center = sample(0);
     check(center[3]===255 && center[2]>center[0]+60, 'blue core');
+    glass.draw({morph:1,badge:'dark'});
+    const graphite = sample(0);
+    check(graphite[3]===255 && Math.max(...graphite.slice(0,3))<90, 'graphite badge');
+    glass.draw({morph:1,badge:'light'});
+    check(sample(0)[0]>185, 'pearl badge');
     check(sample(270)[3]<30, 'rest');
-    glass.draw({morph:1,angle:0,pull:.16,direction:0});
+    glass.draw({morph:1,badge:'dark',pull:.16,direction:0});
     check(sample(270)[3]>220 && sample(-270)[3]<30, 'one-sided pull');
     check(gl.getError()===gl.NO_ERROR, 'WebGL');
     show(0);
