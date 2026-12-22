@@ -1,0 +1,4 @@
+interface:
+  display_name: "리퀴드 글래스"
+  short_description: "WebGL 2로 투명한 캡슐과 유색 유리의 반사광·탄성 변형 구현"
+  default_prompt: "$liquid-glass를 사용해 이 프로젝트의 음성 바에 반사광과 탄성이 있는 유리 효과를 적용하고, 밝은 배경과 어두운 배경에서 확인해줘."
