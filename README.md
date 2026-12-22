@@ -2,6 +2,15 @@
 
 웹 프로젝트에 부드러운 모서리와 유리 재질을 적용하는 두 가지 Codex 스킬입니다. 필요한 스킬만 설치하거나 함께 사용할 수 있습니다.
 
+**[Liquid Glass 데모 열기 ↗](https://owjxyz.github.io/design-skills/)**
+
+<a href="https://owjxyz.github.io/design-skills/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset=".github/liquid-glass-still.webp">
+    <img src=".github/liquid-glass.webp" alt="투명한 음성 바가 파란 유리 꽃으로 펼쳐지고 커서를 따라 늘어나는 Liquid Glass 데모 열기" width="900">
+  </picture>
+</a>
+
 ## 스킬 선택
 
 | 스킬 | 적용 대상 | 구현 |
@@ -41,8 +50,6 @@ $soft-corners 설정 카드의 모서리를 다듬고, $liquid-glass 음성 바�
 
 ## Liquid Glass 실행과 검증
 
-저장소를 내려받고 [demo.html](skills/liquid-glass/assets/demo.html)을 브라우저에서 여세요. 같은 폴더에 [liquid-glass.js](skills/liquid-glass/assets/liquid-glass.js)가 있어야 합니다. 빌드나 패키지 설치 없이 실행됩니다.
+[온라인 데모](https://owjxyz.github.io/design-skills/)에서 **재생**을 누르거나 장면 버튼과 시간 슬라이더로 원하는 순간을 확인하세요. 다크 모드로 반사광을 비교하고 격자를 켜면 음성 바를 통과하는 배경이 보입니다. 이 효과는 빛과 투명도를 계산하며 배경 픽셀을 굴절시키지 않습니다.
 
-장면 버튼으로 유리의 변화를 비교하고 시간 슬라이더로 원하는 프레임을 확인할 수 있습니다. 격자를 켜면 음성 바를 통해 배경이 그대로 비치는 모습을 볼 수 있습니다. 이 효과는 빛과 투명도를 계산하며 배경 픽셀을 굴절시키지 않습니다.
-
-주소 끝에 `?check`를 붙여 새로 열면 WebGL 픽셀 검사 결과가 표시됩니다. 자세한 이식 방법과 보정값은 [구현 가이드](skills/liquid-glass/references/rendering.md)에 있습니다.
+[WebGL 픽셀 검사](https://owjxyz.github.io/design-skills/?check)를 열면 화면 아래에 결과가 표시됩니다. 로컬에서는 [demo.html](skills/liquid-glass/assets/demo.html)과 [liquid-glass.js](skills/liquid-glass/assets/liquid-glass.js)를 같은 폴더에 두고 HTML 파일을 여세요. 자세한 이식 방법과 보정값은 [구현 가이드](skills/liquid-glass/references/rendering.md)에 있습니다.
