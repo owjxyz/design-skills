@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="currentColor" preserveAspectRatio="xMidYMid meet">
+  <title>Soft Corners · SVG icon outline</title>
+  <path id="icon-outline" d="M182 30H330C385 30 413 34 435 49Q463 68 474 104C480 123 482 149 482 182V330C482 385 478 413 463 435Q444 463 408 474C389 480 363 482 330 482H182C127 482 99 478 77 463Q49 444 38 408C32 389 30 363 30 330V182C30 127 34 99 49 77Q68 49 104 38C123 32 149 30 182 30Z"/>
+</svg>

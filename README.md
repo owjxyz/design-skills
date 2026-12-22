@@ -17,7 +17,7 @@
 
 | 스킬 | 적용 대상 | 구현 |
 | --- | --- | --- |
-| [`$soft-corners`](skills/soft-corners/SKILL.md) | 버튼, 카드, 프레임, 이미지 래퍼 | CSS `superellipse(1.8)`과 반경 보정. 미지원 환경에서 기존 반경 유지 |
+| [`$soft-corners`](skills/soft-corners/SKILL.md) | 버튼, 카드, 프레임, 이미지 래퍼, SVG 아이콘 | CSS `superellipse(1.8)`과 반경 보정, 미지원 환경의 기존 반경 유지. [SVG 아이콘 곡률과 크기 변환](skills/soft-corners/references/svg-icon-curvature.md) |
 | [`$liquid-glass`](skills/liquid-glass/SKILL.md) | 투명한 음성 바, 유색 유리, 탄성 변형 | WebGL 2로 반사광과 투명도를 계산하고 SVG 또는 기존 UI로 대체 표시 |
 
 ## 설치
@@ -28,18 +28,22 @@ Codex에서 다음과 같이 요청하세요.
 $skill-installer owjxyz/design-skills 저장소의 skills/soft-corners와 skills/liquid-glass를 설치해줘.
 ```
 
-기존 Soft Corners 사용자는 설치된 스킬을 그대로 두고 Liquid Glass만 추가하면 됩니다.
+Liquid Glass만 추가할 수도 있습니다.
 
 ```text
 $skill-installer https://github.com/owjxyz/design-skills/tree/main/skills/liquid-glass 스킬을 설치해줘.
 ```
 
-개별 설치 경로는 [soft-corners](skills/soft-corners)와 [liquid-glass](skills/liquid-glass)입니다. 이전 저장소 루트에 있던 Soft Corners는 이름과 내용을 유지한 채 하위 디렉터리로 이동했습니다. 설치 후 Codex를 재시작하세요.
+개별 설치 경로는 [soft-corners](skills/soft-corners)와 [liquid-glass](skills/liquid-glass)입니다. 이전 저장소 루트에서 설치한 Soft Corners에 SVG 아이콘 곡률을 추가하려면 해당 스킬을 최신 버전으로 업데이트하세요. 설치 후 Codex를 재시작하세요.
 
 ## 사용 예시
 
 ```text
 $soft-corners 버튼과 헤더 이미지에 주변 디자인과 어울리는 부드러운 모서리를 적용해줘.
+```
+
+```text
+$soft-corners 기존 연락처 버튼과 동일한 SVG 아이콘 곡률로 40px 버튼을 만들어줘. 내부 로고는 유지해줘.
 ```
 
 ```text
