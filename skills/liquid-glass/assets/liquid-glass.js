@@ -1,5 +1,5 @@
 // One decorative surface per canvas. Call draw() from the host's own timeline.
-function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule = false } = {}) {
+function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule = false, badgeMask = null } = {}) {
   const vertex = `#version 300 es
     uniform vec2 viewport;
     out vec2 pos;
@@ -14,6 +14,8 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     out vec4 outColor;
     uniform vec2 size, axis;
     uniform vec3 tug, sky, blue;
+    uniform sampler2D mark;
+    uniform float markOpacity;
     uniform float badge, petals, tint, rotation, blur, flare, frost, drift, rim, glint, fill, shadow;
 
     float g(float x) { return exp(-x*x); }
@@ -97,7 +99,8 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     }
 
     void main() {
-      float px = max(.6,1.15*fwidth(pos.x)) + 4.*blur;
+      float pixelSize = fwidth(pos.x);
+      float px = max(.6,1.15*pixelSize) + 4.*blur;
       vec2 q = pos/size;
       float weight = smoothstep(0.,.58,dot(q,tug.xy))*g(dot(q,vec2(-tug.y,tug.x))/.52);
       vec2 p = pos - weight*tug.z*tug.xy*size;
@@ -117,17 +120,21 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
       if (tint > 0.) {
         vec3 color = enamel(uv,dist,px);
         if (badge != 0.) {
-          // Keep a quiet core behind the mark and let the glass rim catch light.
+          // Sample in the same warped coordinates as the glass, up to its outer edge.
           float luma = dot(color,vec3(.2126,.7152,.0722))/255.;
           float edge = 1.-smoothstep(15.,95.,dist.x);
           float sheen = mix(.22,1.,edge)*pow(clamp(luma,0.,1.),4.);
-          color = mix(vec3(16,19,25),vec3(224,234,248),sheen);
-          color += vec3(14,15,17)*(1.-smoothstep(-.85,.5,uv.y));
-          if (badge < 0.) {
-            float bevel = smoothstep(1.,9.,dist.x);
-            vec3 pearl = mix(vec3(188,197,209),vec3(252,253,255),clamp(luma*.9+sheen*.45,0.,1.));
-            color = mix(vec3(148,158,173)+55.*luma,pearl,bevel);
+          float ink = 0.;
+          if (markOpacity > 0.) {
+            float lod = log2(pixelSize*float(textureSize(mark,0).x)/(2.*size.x));
+            ink = markOpacity*textureLod(mark,uv*.5+.5,lod).a;
           }
+          vec3 graphite = mix(vec3(16,19,25),vec3(224,234,248),sheen);
+          graphite += vec3(14,15,17)*(1.-smoothstep(-.85,.5,uv.y));
+          float bevel = smoothstep(1.,9.,dist.x);
+          vec3 pearl = mix(vec3(188,197,209),vec3(252,253,255),clamp(luma*.9+sheen*.45,0.,1.));
+          pearl = mix(vec3(148,158,173)+55.*luma,pearl,bevel);
+          color = mix(graphite,pearl,badge < 0. ? 1.-ink : ink);
         }
         surface = mix(surface,vec4(color/255.,1.),tint);
         surface.rgb -= surface.a*blur*(15./255.)*smoothstep(0.,45.,dist.x)*smoothstep(0.,.28,tint);
@@ -143,7 +150,7 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     alpha: true, premultipliedAlpha: true, depth: false, antialias: false, powerPreference: 'low-power'
   });
   if (!gl) return null;
-  let program, uniforms, state = {}, halfWidth = 556;
+  let program, uniforms, texture, state = {}, halfWidth = 556;
   const smooth = (a, b, x) => {
     const t = Math.min(1, Math.max(0, (x-a)/(b-a)));
     return t*t*(3-2*t);
@@ -165,7 +172,8 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     gl.uniform3f(uniforms.tug, Math.cos(direction*rad), Math.sin(direction*rad), pull);
     gl.uniform3fv(uniforms.sky, sky);
     gl.uniform3fv(uniforms.blue, blue);
-    const values = { badge: badge === "light" ? -1 : Number(Boolean(badge)), petals, tint, blur, rotation: angle*rad, flare, drift, rim, glint, fill, shadow,
+    const values = { markOpacity: badgeMask ? smooth(.58,.85,morph) : 0,
+      badge: badge === "light" ? -1 : Number(Boolean(badge)), petals, tint, blur, rotation: angle*rad, flare, drift, rim, glint, fill, shadow,
       frost: Math.max(frost, 1-smooth(.395,.585,morph)) };
     for (const [key,value] of Object.entries(values)) gl.uniform1f(uniforms[key],value);
     gl.drawArrays(gl.TRIANGLES,0,3);
@@ -205,6 +213,16 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
       }
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+      if (badgeMask) {
+        texture = gl.createTexture();
+        if (!texture) throw Error('WebGL mask unavailable');
+        gl.bindTexture(gl.TEXTURE_2D,texture);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,badgeMask);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
       uniforms = {};
       for (let i=0; i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS); i++) {
         const name = gl.getActiveUniform(program,i).name;
@@ -213,12 +231,14 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
       resize();
     } catch (error) {
       console.warn(error);
+      if (texture) gl.deleteTexture(texture);
       gl.deleteProgram(program);
       program = null;
     }
   }
   function lost(event) {
     event.preventDefault();
+    texture = null;
     program = null;
     delete canvas.dataset.ready;
   }
@@ -232,6 +252,7 @@ function mountLiquidGlass(canvas, { view = [1920, 1080], maxDpr = 2, fitCapsule 
     observer.disconnect();
     canvas.removeEventListener('webglcontextlost',lost);
     canvas.removeEventListener('webglcontextrestored',init);
+    if (texture) gl.deleteTexture(texture);
     if (program) gl.deleteProgram(program);
     program = null;
     delete canvas.dataset.ready;

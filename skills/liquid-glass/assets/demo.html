@@ -27,7 +27,7 @@
   .dark #water stop:last-child { stop-color:#161a21 }
   #stage.grid { background-image:repeating-linear-gradient(90deg,transparent 0 31px,#8090a633 31px 32px),repeating-linear-gradient(transparent 0 31px,#8090a633 31px 32px) }
   canvas, svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-  canvas[data-ready] + svg .fallback { display:none }
+  canvas[data-ready] + svg :is(.fallback, #mark) { display:none }
   canvas:not([data-ready]) { visibility:hidden }
   footer { margin:16px 0 }
   input { flex:1; min-width:70px; accent-color:#2670e6 }
@@ -49,7 +49,7 @@
       <button id="grid" aria-pressed="false">격자</button>
     </nav>
   </header>
-  <div id="stage" role="img" aria-label="Send Message 버튼이 GitHub 아이콘을 담은 유리 원으로 바뀌고 커서에 반응한 뒤 돌아옵니다.">
+  <div id="stage" role="img" aria-label="Send Message 버튼이 유리 재질의 GitHub 아이콘으로 바뀌고 커서에 반응한 뒤 돌아옵니다.">
     <canvas aria-hidden="true"></canvas>
     <svg viewBox="-960 -540 1920 1080" aria-hidden="true">
       <defs>
@@ -86,7 +86,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
       -->
-      <g id="mark" transform="scale(11) translate(-12 -12)" opacity="0">
+      <g id="mark" transform="scale(21.826087) translate(-12 -12.5)" opacity="0">
         <path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/>
       </g>
       <path id="cursor" d="M0 0 12 101 37 77 59 119 82 107 60 66 94 62 Z" fill="#181b21" stroke="white" stroke-width="9" stroke-linejoin="round" opacity="0"/>
@@ -110,7 +110,18 @@ SOFTWARE.
 <script src="./liquid-glass.js"></script>
 <script>
   const $ = selector => document.querySelector(selector);
-  const canvas = $('canvas'), glass = mountLiquidGlass(canvas);
+  // The mark spans 23 units, centered at (12, 12.5) in the 24-unit Octicon.
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = 1024;
+  const ctx = mask.getContext('2d');
+  const canvas = $('canvas');
+  let glass;
+  if (ctx && window.Path2D) {
+    ctx.scale(mask.width/23, mask.height/23);
+    ctx.translate(-.5,-1);
+    ctx.fill(new Path2D($('#mark path').getAttribute('d')));
+    glass = mountLiquidGlass(canvas, { badgeMask: mask });
+  }
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const time = $('#time');
   const scheme = matchMedia('(prefers-color-scheme: dark)');
@@ -142,7 +153,6 @@ SOFTWARE.
       drift:Math.cos((ms-2150)*.007)*(1-ramp(2900,4167)) });
     $('#message').style.opacity = 1-ease(.04,.375,morph);
     $('#message').style.filter = 'blur('+(18*ease(.04,.29,morph))+'px)';
-    $('#mark').style.opacity = ease(.45,.78,morph);
     const cursor = $('#cursor');
     const press = pulse(.74,1.1,1.45);
     const reach = 390-182*ease(0,1.1,flight)+225*ease(1.15,2,flight);
@@ -152,6 +162,7 @@ SOFTWARE.
       const mix = ease(.33,.71,morph);
       $('#pill').style.opacity = 1-mix;
       $('#badge').style.opacity = mix;
+      $('#mark').style.opacity = ease(.58,.85,morph);
     }
     const status = canvas.hasAttribute('data-ready') ? 'WebGL 2' : 'SVG 대체 표시';
     if ($('#status').textContent !== status) $('#status').textContent = status;
@@ -213,13 +224,12 @@ SOFTWARE.
     const center = sample(0);
     check(center[3]===255 && center[2]>center[0]+60, 'blue core');
     glass.draw({morph:1,badge:'dark'});
-    const graphite = sample(0);
-    check(graphite[3]===255 && Math.max(...graphite.slice(0,3))<90, 'graphite badge');
+    check(sample(0)[0]<90 && sample(223)[0]>180, 'white mark to rim');
     glass.draw({morph:1,badge:'light'});
-    check(sample(0)[0]>185, 'pearl badge');
+    check(sample(0)[0]>185 && sample(223)[0]<135, 'graphite mark to rim');
     check(sample(270)[3]<30, 'rest');
     glass.draw({morph:1,badge:'dark',pull:.16,direction:0});
-    check(sample(270)[3]>220 && sample(-270)[3]<30, 'one-sided pull');
+    check(sample(270)[3]>220 && sample(270)[0]>175 && sample(-270)[3]<30, 'one-sided mark pull');
     check(gl.getError()===gl.NO_ERROR, 'WebGL');
     show(0);
     $('#status').textContent = 'PASS · WebGL 2';

@@ -9,7 +9,7 @@
     <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/liquid-glass-dark-still.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset=".github/liquid-glass-still.webp">
     <source media="(prefers-color-scheme: dark)" srcset=".github/liquid-glass-dark.webp">
-    <img src=".github/liquid-glass.webp" alt="Send Message 버튼이 GitHub 아이콘을 담은 원형 유리 버튼으로 변하는 Liquid Glass 데모 열기" width="900">
+    <img src=".github/liquid-glass.webp" alt="Send Message 버튼이 유리 재질의 GitHub 아이콘으로 변하는 Liquid Glass 데모 열기" width="900">
   </picture>
 </a>
 
